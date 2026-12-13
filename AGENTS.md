@@ -1,5 +1,7 @@
 # AGENTS.md — Project Conventions for new-api
 
+> canonical AI entry and reading router. `CLAUDE.md` / `GEMINI.md` 引用本文件；本仓库遵循 `docs/` 目录规范，开始任务前先读 `docs/README.md` 与 `docs/00-context/硬约束.md`。
+
 Keep replies to what the task needs; leave out unrequested asides and suggestions.
 
 ## Overview
@@ -24,6 +26,26 @@ This is an AI API gateway/proxy built with Go. It aggregates 40+ upstream AI pro
 - `pluginkit/` is an independent Go module for the plugin API v1 contract, its documents, the plugin utilities and the moejs execution layer; `pkg/jsplugin/` keeps the registry, routing and CLI and re-exports pluginkit's names.
 - JavaScript task plugins live in `plugins/tasks/`, run through `pluginkit/` and `pkg/jsplugin/`, and integrate with host task polling and settlement.
 - `web/` is the React frontend (see `web/AGENTS.md`); `electron/` is the desktop wrapper.
+
+## Constraints（文档体系与访问边界）
+
+详见 `docs/00-context/硬约束.md` 与下方 `## Rules`。文档与工作流边界如下：
+
+- 未经用户明确授权，所有搜索、扫描、抽样和链接核查都显式排除 `docs/60-marketing/`、`docs/70-research/`、`docs/99-archive/`，不得读取其中任何文件内容。
+- `docs/60-marketing/`、`docs/70-research/` 未经用户明确授权，不读取、不创建、不修改、不移动、不重命名或删除其中任何文件。
+- `docs/99-archive/` 默认不读取、不维护；用户确认 50/80 收敛清单后，仅可读取本次移动所需的归档说明和目标位置，并移动清单中的源文件，不得浏览或整理无关归档。
+- 日常变更按 diff 核对当前事实，按授权及时同步。具体计划、方案和验收记录统一在 `docs/80-dev/`，`docs/50-planning/` 固定维护路线图与正式变更记录。
+- 结束满 7 个自然日才列归档候选。先复核证据、现行章节与遗留项，再列清单。仅经用户确认后执行本批编辑并归档，详见 `docs/30-engineering/文档编写规范.md`。
+- 需要本地打包凭据时，复用独立入口 `make image-with-record`（见 `docs/30-engineering/构建与发布.md`）。凭据只说明打包成功，不代表推送、部署或正式发布。
+
+## Behavior（AI 编码行为准则）
+
+四律约束所有写、改、审代码的任务；详细展开与自检项见 `docs/30-engineering/AI编码指南.md` 的「行为准则」。
+
+1. **先想后写**：动手前显式陈述假设与方案取舍；存在多种解释时不静默二选一；有更简单的做法要直说；不清楚就问，不猜。
+2. **简单优先**：只写当前问题需要的代码；不做投机抽象、未要求的灵活性与可配置性；不为不可能的场景写错误处理；能 50 行解决就不写 200 行。
+3. **外科手术式修改**：只改与任务直接相关的代码；不顺手“改进”邻近代码、注释或格式；匹配既有风格；只清理本次改动产生的孤儿代码；每一行改动都必须能追溯到本次请求。
+4. **目标驱动验证**：动手前把任务转成可验证的成功标准（修 bug 先写复现用例）；多步任务先列计划并给每步一个验证点；验证不通过不交付。
 
 ## Internationalization (i18n)
 

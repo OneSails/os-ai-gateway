@@ -7,8 +7,9 @@ DEV_API_SERVICE = new-api
 DEV_POSTGRES_DB = new-api
 DEV_POSTGRES_USER = root
 DEV_SQLITE_PATH ?= one-api.db
+VERSION ?= dev
 
-.PHONY: all build-web build-all-web start-api dev dev-api dev-api-rebuild dev-web reset-setup test
+.PHONY: all build-web build-all-web start-api dev dev-api dev-api-rebuild dev-web reset-setup test docs-check ai-check docs-new-adr image-with-record
 
 all: build-all-web start-api
 
@@ -75,3 +76,16 @@ reset-setup:
 		echo "Start the dev stack with 'make dev-api', or set SQLITE_PATH/DEV_SQLITE_PATH to your local SQLite database."; \
 		exit 1; \
 	fi
+
+docs-check:
+	bash scripts/docs/check.sh
+
+ai-check:
+	bash scripts/docs/ai-check.sh
+
+docs-new-adr:
+	test -n "$(title)"
+	bash scripts/docs/new-adr.sh "$(title)"
+
+image-with-record:
+	python3 scripts/docs/build_record.py --name new-api --version "$(VERSION)" -- docker build -t "new-api:$(VERSION)" .
